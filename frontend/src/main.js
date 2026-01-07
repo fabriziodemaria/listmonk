@@ -32,8 +32,13 @@ router.afterEach((to) => {
 });
 
 async function initConfig(app) {
-  // Load logged in user profile, server side config, and the language file before mounting the app.
-  const [profile, cfg] = await Promise.all([api.getUserProfile(), api.getServerConfig()]);
+  // Load logged in user profile, server side config, feature flags, and the language file
+  // before mounting the app.
+  const [profile, cfg] = await Promise.all([
+    api.getUserProfile(),
+    api.getServerConfig(),
+    api.getFeatureFlags(),
+  ]);
 
   const lang = await api.getLang(cfg.lang);
   i18n.locale = cfg.lang;

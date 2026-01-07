@@ -21,6 +21,7 @@ import (
 	"github.com/knadh/listmonk/internal/captcha"
 	"github.com/knadh/listmonk/internal/core"
 	"github.com/knadh/listmonk/internal/events"
+	"github.com/knadh/listmonk/internal/featureflags"
 	"github.com/knadh/listmonk/internal/i18n"
 	"github.com/knadh/listmonk/internal/manager"
 	"github.com/knadh/listmonk/internal/media"
@@ -33,25 +34,26 @@ import (
 
 // App contains the "global" shared components, controllers and fields.
 type App struct {
-	cfg        *Config
-	urlCfg     *UrlConfig
-	fs         stuffbin.FileSystem
-	db         *sqlx.DB
-	queries    *models.Queries
-	core       *core.Core
-	manager    *manager.Manager
-	messengers []manager.Messenger
-	emailMsgr  manager.Messenger
-	importer   *subimporter.Importer
-	auth       *auth.Auth
-	media      media.Store
-	bounce     *bounce.Manager
-	captcha    *captcha.Captcha
-	i18n       *i18n.I18n
-	pg         *paginator.Paginator
-	events     *events.Events
-	log        *log.Logger
-	bufLog     *buflog.BufLog
+	cfg          *Config
+	urlCfg       *UrlConfig
+	fs           stuffbin.FileSystem
+	db           *sqlx.DB
+	queries      *models.Queries
+	core         *core.Core
+	manager      *manager.Manager
+	messengers   []manager.Messenger
+	emailMsgr    manager.Messenger
+	importer     *subimporter.Importer
+	auth         *auth.Auth
+	media        media.Store
+	bounce       *bounce.Manager
+	captcha      *captcha.Captcha
+	featureFlags *featureflags.FeatureFlags
+	i18n         *i18n.I18n
+	pg           *paginator.Paginator
+	events       *events.Events
+	log          *log.Logger
+	bufLog       *buflog.BufLog
 
 	about         about
 	fnOptinNotify func(models.Subscriber, []int) (int, error)
@@ -212,6 +214,12 @@ func main() {
 
 		emailMsgr *email.Emailer
 
+		// Initialize feature flags.
+		ff, _ = featureflags.New(context.Background(), featureflags.Config{
+			ClientSecret: ko.String("featureflags.confidence_client_secret"),
+			Enabled:      ko.Bool("featureflags.enabled"),
+		}, lo)
+
 		chReload = make(chan os.Signal, 1)
 	)
 
@@ -250,24 +258,25 @@ func main() {
 	// =========================================================================
 	// Initialize the App{} with all the global shared components, controllers and fields.
 	app := &App{
-		cfg:        cfg,
-		urlCfg:     urlCfg,
-		fs:         fs,
-		db:         db,
-		queries:    queries,
-		core:       core,
-		manager:    mgr,
-		messengers: msgrs,
-		emailMsgr:  emailMsgr,
-		importer:   importer,
-		auth:       auth,
-		media:      media,
-		bounce:     bounce,
-		captcha:    initCaptcha(),
-		i18n:       i18n,
-		log:        lo,
-		events:     evStream,
-		bufLog:     bufLog,
+		cfg:          cfg,
+		urlCfg:       urlCfg,
+		fs:           fs,
+		db:           db,
+		queries:      queries,
+		core:         core,
+		manager:      mgr,
+		messengers:   msgrs,
+		emailMsgr:    emailMsgr,
+		importer:     importer,
+		auth:         auth,
+		media:        media,
+		bounce:       bounce,
+		captcha:      initCaptcha(),
+		featureFlags: ff,
+		i18n:         i18n,
+		log:          lo,
+		events:       evStream,
+		bufLog:       bufLog,
 
 		pg: paginator.New(paginator.Opt{
 			DefaultPerPage: 20,
@@ -316,6 +325,11 @@ func main() {
 		// Close the messenger pool.
 		for _, m := range app.messengers {
 			m.Close()
+		}
+
+		// Close the feature flags service.
+		if app.featureFlags != nil {
+			app.featureFlags.Close()
 		}
 
 		// Signal the close.

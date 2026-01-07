@@ -24,7 +24,7 @@
         data-cy="bounces" icon="email-bounce" :label="$t('globals.terms.bounces')" />
     </b-menu-item><!-- subscribers -->
 
-    <b-menu-item v-if="$can('campaigns:*')" :expanded="activeGroup.campaigns" :active="activeGroup.campaigns"
+    <b-menu-item v-if="$can('campaigns:*') && showCampaigns" :expanded="activeGroup.campaigns" :active="activeGroup.campaigns"
       data-cy="campaigns" @update:active="(state) => toggleGroup('campaigns', state)" icon="rocket-launch-outline"
       :label="$t('globals.terms.campaigns')">
       <b-menu-item v-if="$can('campaigns:get')" :to="{ name: 'campaigns' }" tag="router-link"
@@ -89,7 +89,12 @@ export default {
   },
 
   computed: {
-    ...mapState(['profile']),
+    ...mapState(['profile', 'featureFlags']),
+
+    showCampaigns() {
+      // Check the feature flag - if hideCampaignsSidebar is true, hide the campaigns menu
+      return !this.featureFlags?.hideCampaignsSidebar;
+    },
   },
 
   mounted() {

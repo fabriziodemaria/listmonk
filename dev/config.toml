@@ -22,3 +22,10 @@ max_lifetime = "300s"
 
 # Optional space separated Postgres DSN params. eg: "application_name=listmonk gssencmode=disable"
 params = ""
+
+# Feature flags configuration (Confidence).
+[featureflags]
+enabled = true
+# Get your client secret from the Confidence dashboard.
+# This should be a BACKEND type client secret.
+confidence_client_secret = "TNogC3eYrCHltmzG2HJAE2pHolbsrfJm"
