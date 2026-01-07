@@ -19,10 +19,8 @@ type FeatureFlags struct {
 
 // Config holds the configuration for the feature flags service.
 type Config struct {
-	APIClientID     string
-	APIClientSecret string
-	ClientSecret    string
-	Enabled         bool
+	ClientSecret string
+	Enabled      bool
 }
 
 // FlagValues represents the feature flag values exposed to the frontend.
@@ -37,16 +35,14 @@ func New(ctx context.Context, cfg Config, lo *log.Logger) (*FeatureFlags, error)
 		ready: false,
 	}
 
-	if !cfg.Enabled || cfg.ClientSecret == "" || cfg.APIClientID == "" || cfg.APIClientSecret == "" {
-		lo.Println("feature flags disabled (missing credentials - need APIClientID, APIClientSecret, and ClientSecret)")
+	if !cfg.Enabled || cfg.ClientSecret == "" {
+		lo.Println("feature flags disabled (no client secret configured)")
 		return ff, nil
 	}
 
-	// Create the Confidence provider with all required credentials.
+	// Create the Confidence provider with the client secret.
 	provider, err := confidence.NewProvider(ctx, confidence.ProviderConfig{
-		APIClientID:     cfg.APIClientID,
-		APIClientSecret: cfg.APIClientSecret,
-		ClientSecret:    cfg.ClientSecret,
+		ClientSecret: cfg.ClientSecret,
 	})
 	if err != nil {
 		lo.Printf("error creating Confidence provider: %v", err)
@@ -77,18 +73,21 @@ func (ff *FeatureFlags) GetFlagValues(ctx context.Context, targetingKey string) 
 	defer ff.mu.RUnlock()
 
 	if !ff.ready || ff.client == nil {
+		ff.log.Printf("[featureflags] not ready or no client, returning defaults")
 		return values
 	}
 
 	// Create evaluation context with the targeting key (e.g., user ID).
 	evalCtx := openfeature.NewEvaluationContext(targetingKey, map[string]interface{}{})
 
-	// Evaluate the hide-campaigns-sidebar flag.
-	hideCampaigns, err := ff.client.BooleanValue(ctx, "hide-campaigns-sidebar.enabled", false, evalCtx)
+	// Evaluate the hide-campaigns-sidebar flag with detailed evaluation.
+	details, err := ff.client.BooleanValueDetails(ctx, "hide-campaigns-sidebar.enabled", false, evalCtx)
 	if err != nil {
-		ff.log.Printf("error evaluating hide-campaigns-sidebar flag: %v", err)
+		ff.log.Printf("[featureflags] error evaluating hide-campaigns-sidebar flag: %v", err)
 	}
-	values.HideCampaignsSidebar = hideCampaigns
+	ff.log.Printf("[featureflags] hide-campaigns-sidebar.enabled: value=%v, reason=%s, variant=%s, errorCode=%s, errorMsg=%s",
+		details.Value, details.Reason, details.Variant, details.ErrorCode, details.ErrorMessage)
+	values.HideCampaignsSidebar = details.Value
 
 	return values
 }
