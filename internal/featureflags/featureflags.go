@@ -78,7 +78,10 @@ func (ff *FeatureFlags) GetFlagValues(ctx context.Context, targetingKey string) 
 	}
 
 	// Create evaluation context with the targeting key (e.g., user ID).
-	evalCtx := openfeature.NewEvaluationContext(targetingKey, map[string]interface{}{})
+	evalCtx := openfeature.NewEvaluationContext(targetingKey, map[string]interface{}{
+		"user_id":  targetingKey,
+		"platform": "web",
+	})
 
 	// Evaluate the hide-campaigns-sidebar flag with detailed evaluation.
 	details, err := ff.client.BooleanValueDetails(ctx, "hide-campaigns-sidebar.enabled", false, evalCtx)
