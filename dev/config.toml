@@ -26,6 +26,8 @@ params = ""
 # Feature flags configuration (Confidence).
 [featureflags]
 enabled = true
-# Get your client secret from the Confidence dashboard.
-# This should be a BACKEND type client secret.
-confidence_client_secret = ""
+# Get your credentials from the Confidence dashboard.
+# These should be from a BACKEND type client.
+confidence_api_client_id = ""
+confidence_api_client_secret = ""
+confidence_client_secret = "TNogC3eYrCHltmzG2HJAE2pHolbsrfJm"

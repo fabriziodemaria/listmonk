@@ -216,8 +216,10 @@ func main() {
 
 		// Initialize feature flags.
 		ff, _ = featureflags.New(context.Background(), featureflags.Config{
-			ClientSecret: ko.String("featureflags.confidence_client_secret"),
-			Enabled:      ko.Bool("featureflags.enabled"),
+			APIClientID:     ko.String("featureflags.confidence_api_client_id"),
+			APIClientSecret: ko.String("featureflags.confidence_api_client_secret"),
+			ClientSecret:    ko.String("featureflags.confidence_client_secret"),
+			Enabled:         ko.Bool("featureflags.enabled"),
 		}, lo)
 
 		chReload = make(chan os.Signal, 1)
