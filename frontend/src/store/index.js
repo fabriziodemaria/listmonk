@@ -47,6 +47,7 @@ export default new Vuex.Store({
     [models.listRoles]: (state) => state[models.listRoles],
     [models.settings]: (state) => state[models.settings],
     [models.serverConfig]: (state) => state[models.serverConfig],
+    [models.featureFlags]: (state) => state[models.featureFlags],
     [models.logs]: (state) => state[models.logs],
   },
 

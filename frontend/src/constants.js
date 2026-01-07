@@ -1,5 +1,6 @@
 export const models = Object.freeze({
   serverConfig: 'serverConfig',
+  featureFlags: 'featureFlags',
   lang: 'lang',
   dashboard: 'dashboard',
   // This loading state is used across all contexts where lists are loaded

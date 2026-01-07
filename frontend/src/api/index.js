@@ -102,6 +102,12 @@ export const getHealth = () => http.get(
 
 export const reloadApp = () => http.post('/api/admin/reload');
 
+// Feature flags.
+export const getFeatureFlags = async () => http.get(
+  '/api/feature-flags',
+  { loading: models.featureFlags, store: models.featureFlags },
+);
+
 // Dashboard
 export const getDashboardCounts = () => http.get(
   '/api/dashboard/counts',

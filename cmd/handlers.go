@@ -101,6 +101,7 @@ func initHTTPHandlers(e *echo.Echo, a *App) {
 		// API endpoints.
 		g.GET("/api/health", a.HealthCheck)
 		g.GET("/api/config", a.GetServerConfig)
+		g.GET("/api/feature-flags", a.GetFeatureFlags)
 		g.GET("/api/lang/:lang", a.GetI18nLang)
 		g.GET("/api/dashboard/charts", a.GetDashboardCharts)
 		g.GET("/api/dashboard/counts", a.GetDashboardCounts)
